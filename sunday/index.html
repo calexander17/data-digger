@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sunday"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ff4f6a"><meta name="robots" content="noindex">
-<script>(function(){var V="4a17285451f1";function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;try{if(sessionStorage.getItem("dd-fresh")===j.v)return;sessionStorage.setItem("dd-fresh",j.v)}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash)}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="e74a609306e4";function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;try{if(sessionStorage.getItem("dd-fresh")===j.v)return;sessionStorage.setItem("dd-fresh",j.v)}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash)}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 
@@ -1403,6 +1403,19 @@ const fyOf = (() => { const m = {}; years.forEach((_, yi) => (L.fr[yi] || []).fo
 const earlyTitles = f => EARLY_ALL.filter(e => e[4] && splitO(e[4]).some(o => (fyOf(o) || [])[0] === f)).length;
 // how many franchise slots the team-by-team views loop over: the real team count, capped at 12 (leagues that lost owners keep 12 current teams)
 const NF = (() => { let m = 0; years.forEach((_, yi) => (L.fr[yi] || []).forEach((t, i) => { if (t && !(/^Team \d+$/.test(t[0]) && !t[1])) m = Math.max(m, i + 1); })); return Math.min(12, m || 12); })();
+// divisions, when the data has them (raw.div = { season: { n: [names], f: { franchise: division index } } }).
+// A division game is a regular-season game between two teams in the same division that season.
+const DIV = raw.div || {};
+const hasDiv = Object.keys(DIV).length > 0;
+const divOf = (f, yi) => { const d = DIV[years[yi]]; return d && d.f[f] != null ? d.f[f] : null; };
+const divName = (f, yi) => { const d = DIV[years[yi]]; const i = divOf(f, yi); return i == null ? '' : d.n[i] || `Division ${i + 1}`; };
+const DIVREC = (() => { const R = {}; if (!hasDiv) return R; A.games.forEach(g => { if (!g.reg || !(g.sa || g.sb)) return; const da = divOf(g.a, g.yi); if (da == null || da !== divOf(g.b, g.yi)) return;
+  [[g.a, g.sa, g.sb], [g.b, g.sb, g.sa]].forEach(([f, x, y]) => { const r = R[f + '|' + g.yi] = R[f + '|' + g.yi] || { w: 0, l: 0, t: 0 }; if (x > y) r.w++; else if (x < y) r.l++; else r.t++; }); }); return R; })();
+const divSeason = (f, yi) => DIVREC[f + '|' + yi] || { w: 0, l: 0, t: 0 };
+const divAll = f => years.reduce((o, _, yi) => { const r = DIVREC[f + '|' + yi]; if (r) { o.w += r.w; o.l += r.l; o.t += r.t; } return o; }, { w: 0, l: 0, t: 0 });
+// division winners of finished seasons: best regular-season finish within each division
+const DIVWIN = (() => { const W = {}; if (!hasDiv) return W; years.forEach((y, yi) => { if (!DIV[y] || !(A.champions[yi] && A.champions[yi].champ)) return; const seen = new Set();
+  [...A.standings[yi]].sort((a, b) => a.rank - b.rank).forEach(r => { const d = divOf(r.f, yi); if (d == null || seen.has(d)) return; seen.add(d); (W[r.f] = W[r.f] || []).push(y); }); }); return W; })();
 const NFR = (() => { const s = new Set(); years.forEach((_, yi) => (L.fr[yi] || []).forEach((t, i) => { if (t && !(/^Team \d+$/.test(t[0]) && !t[1])) s.add(i + 1); })); return s.size || 12; })();
 if (META.name) document.querySelector('.brand h1').textContent = META.name;
 const platformOf = yi => (raw.platform && raw.platform[years[yi]]) || '';
@@ -1531,7 +1544,15 @@ function viewOverview() {
   const ET = {}; A.franchises.forEach(s0 => ET[s0.f] = earlyTitles(s0.f));
   const nTit = s0 => s0.titles.length + (ET[s0.f] || 0);
   const rows = A.franchises.filter(s0 => s0.seasons.length).sort((a, b) => nTit(b) - nTit(a) || (b.w / (b.w + b.l || 1)) - (a.w / (a.w + a.l || 1)));
-  const tbl = rows.map(s => `<tr><td>${FLH(s.f)}</td><td class="num">${rec(s.w, s.l, s.t)}</td><td class="num hm">${pct(s.w / ((s.w + s.l + s.t) || 1))}</td><td class="num">${n0(s.pf / Math.max(1, s.seasons.length))}</td><td class="num">${nTit(s) ? `<span class="tag gold">${nTit(s)}×</span>` : '–'}</td><td class="num hm">${s.playoffs}</td><td class="num hm">${rec(s.pw, s.pl)}</td>${A.franchises.some(x => x.lb) ? `<td class="num hm">${s.lb ? `${s.lb} · ${rec(s.lbw, s.lbl)}` : '–'}</td>` : ''}<td class="num hm">${pct(s.eff)}</td></tr>`).join('');
+  const tbl = rows.map(s => `<tr><td>${FLH(s.f)}</td><td class="num">${rec(s.w, s.l, s.t)}</td><td class="num hm">${pct(s.w / ((s.w + s.l + s.t) || 1))}</td><td class="num">${n0(s.pf / Math.max(1, s.seasons.length))}</td><td class="num">${nTit(s) ? `<span class="tag gold">${nTit(s)}×</span>` : '–'}</td><td class="num hm">${s.playoffs}</td><td class="num hm">${rec(s.pw, s.pl)}</td>${hasDiv ? (d => `<td class="num">${rec(d.w, d.l, d.t)}${(DIVWIN[s.f] || []).length ? `<div class="owner">${(DIVWIN[s.f] || []).length} div title${(DIVWIN[s.f] || []).length > 1 ? 's' : ''}</div>` : ''}</td>`)(divAll(s.f)) : ''}${A.franchises.some(x => x.lb) ? `<td class="num hm">${s.lb ? `${s.lb} · ${rec(s.lbw, s.lbl)}` : '–'}</td>` : ''}<td class="num hm">${pct(s.eff)}</td></tr>`).join('');
+  // this season, grouped by division
+  let divCard = '';
+  if (DIV[years[last]]) {
+    const st = [...A.standings[last]].filter(r => divOf(r.f, last) != null).sort((a, b) => a.rank - b.rank);
+    const groups = DIV[years[last]].n.map((n, i) => [n, st.filter(r => divOf(r.f, last) === i)]).filter(g => g[1].length);
+    divCard = `<section class="card"><div class="pad"><h3>${years[last]} standings by division</h3><p class="sub">Division record counts regular-season games against teams in the same division. Games back is measured from the division leader. Order within a division follows the league standings (record, then points for).</p></div>
+    <style>@media (max-width:720px){.dv td:first-child .owner{display:block;margin-left:17px;white-space:normal;overflow-wrap:anywhere}.dv td,.dv th{padding-left:8px;padding-right:8px}.dv td .flink.team{max-width:9em}}</style><div class="tbl"><table class="dv"><thead><tr><th>Team</th><th class="num">Record</th><th class="num">Div</th><th class="num">GB</th><th class="num hm">Points for</th><th class="num hm">League rank</th></tr></thead><tbody>${groups.map(([n, rs]) => { const ld = rs[0]; return `<tr><th colspan="6" style="padding-top:16px;color:var(--ink)">${esc(n)}</th></tr>${rs.map(r => { const d = divSeason(r.f, last); const gb = ((ld.w - r.w) + (r.l - ld.l)) / 2; return `<tr><td>${FL(r.f)}</td><td class="num">${rec(r.w, r.l, r.t)}</td><td class="num">${rec(d.w, d.l, d.t)}</td><td class="num">${gb > 0 ? (gb % 1 ? gb.toFixed(1) : gb) : '–'}</td><td class="num hm">${n1(r.pf)}</td><td class="num hm">${r.rank}</td></tr>`; }).join('')}`; }).join('')}</tbody></table></div></section>`;
+  }
   const nT = A.trades.length;
   const pairs = Object.entries(A.partner).sort((a, b) => b[1] - a[1]);
   const [pk, pc] = pairs[0]; const [pa, pb] = pk.split('-').map(Number);
@@ -1551,8 +1572,9 @@ function viewOverview() {
     ${raw.redraft && A.repeat[0] ? `<div class="fact"><div class="eyebrow">Old reliable</div><div class="big">${A.repeat[0].n}</div><div class="sub">${P(A.repeat[0].pid)} has been on ${FS(A.repeat[0].f, A.repeat[0].ys[A.repeat[0].ys.length - 1])}'s roster in ${A.repeat[0].n} different seasons</div></div>` : `<div class="fact"><div class="eyebrow">Most traveled player</div><div class="big">${tv[1]}</div><div class="sub">${P(tv[0].id)} has played for ${tv[1]} of ${NFR} franchises</div></div>`}
     <div class="fact"><div class="eyebrow">Most lopsided trade</div><div class="big">${n0(heist.diff)}</div><div class="sub">Points of separation. <button class="tlink" data-t="${heist.i}">${esc(short(heist.winner, heist.yi, heist.d))} won it in ${yr(heist.yi)}</button></div></div>
   </div>
-  <section class="card"><div class="pad"><h3>All-time standings</h3><p class="sub">Regular season record and points per season. Playoff record counts championship bracket games only. Lineup efficiency is points scored divided by the best possible lineup each week.</p></div>
-  <div class="tbl"><table><thead><tr><th>Franchise</th><th class="num">Record</th><th class="num hm">Win %</th><th class="num">PF / season</th><th class="num">Titles</th><th class="num hm">Playoffs</th><th class="num hm">Playoff W–L</th>${A.franchises.some(x => x.lb) ? '<th class="num hm">Losers bkt</th>' : ''}<th class="num hm">Lineup eff.</th></tr></thead><tbody>${tbl}</tbody></table></div></section>`;
+  ${divCard}
+  <section class="card"><div class="pad"><h3>All-time standings</h3><p class="sub">Regular season record and points per season. Playoff record counts championship bracket games only.${hasDiv ? ' Division W–L counts regular-season games against same-division teams; division titles count finished seasons only.' : ''} Lineup efficiency is points scored divided by the best possible lineup each week.</p></div>
+  <div class="tbl"><table><thead><tr><th>Franchise</th><th class="num">Record</th><th class="num hm">Win %</th><th class="num">PF / season</th><th class="num">Titles</th><th class="num hm">Playoffs</th><th class="num hm">Playoff W–L</th>${hasDiv ? '<th class="num">Div W–L</th>' : ''}${A.franchises.some(x => x.lb) ? '<th class="num hm">Losers bkt</th>' : ''}<th class="num hm">Lineup eff.</th></tr></thead><tbody>${tbl}</tbody></table></div></section>`;
   ticker();
 }
 
