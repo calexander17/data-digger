@@ -1,3 +1,44 @@
 [
- {"date": "2026-11-12", "last": 2025, "model": {"n": 556, "clear": 487, "acc": 59.5, "rho": 0.215, "top10": 68.3, "top25": 65.8, "top50": 61.1}, "guessedCurves": {"acc": 57.7, "rho": 0.162}, "updated": true, "note": "first fit"}
+ {
+  "date": "2026-11-12",
+  "last": 2025,
+  "model": {
+   "n": 556,
+   "clear": 487,
+   "acc": 59.5,
+   "rho": 0.215,
+   "top10": 68.3,
+   "top25": 65.8,
+   "top50": 61.1
+  },
+  "guessedCurves": {
+   "acc": 57.7,
+   "rho": 0.162
+  },
+  "updated": true,
+  "note": "first fit"
+ },
+ {
+  "date": "2026-12-01",
+  "last": 2025,
+  "model": {
+   "n": 556,
+   "clear": 487,
+   "acc": 59.3,
+   "rho": 0.216,
+   "top10": 68.3,
+   "top25": 65.8,
+   "top50": 60.9
+  },
+  "guessedCurves": {
+   "n": 556,
+   "clear": 423,
+   "acc": 58.9,
+   "rho": 0.204,
+   "top10": 55.8,
+   "top25": 63.4,
+   "top50": 60.9
+  },
+  "updated": true
+ }
 ]
