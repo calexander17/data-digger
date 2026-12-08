@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the GitHub Pages mirror of the Data Digger pages.
-Usage: python3 tools/mksite.py <repo dir> loc=<path to league-ledger.html> titan=<path to titan.html> flex=<path to flex-luger.html> sunday=<path to sunday-funday.html> bush=<path to bush-league.html> espn=<path to kickers.html> ppi=<path to ppi.html>
+Usage: python3 tools/mksite.py <repo dir> loc=<path to league-ledger.html> titan=<path to titan.html> flex=<path to flex-luger.html> sunday=<path to sunday-funday.html> bush=<path to bush-league.html> espn=<path to kickers.html> ppi=<path to ppi.html> dynasty=<path to dynasty.html>
 Leagues not given keep their current page. Icons already in each league folder are reused."""
 import sys, os, re, json, hashlib
 from PIL import Image
@@ -11,7 +11,8 @@ L = [('loc', 'League of Champions', 'LoC', 'WTZJGmufRPd1RruVQu4ByT', '#0a1328'),
      ('sunday', 'Sunday Funday', 'Sunday', 'KD4S6bUavosUigMXTsuPup', '#ff4f6a'),
      ('bush', 'bush league all stars', 'Bush League', 'Ebrij3Rnpr1nM1mSkzAS2T', '#1d3b1f'),
      ('espn', 'year of the kickers', 'Kickers', 'ArXJSLBMnPB1cQ3d7Ks8dm', '#1b1446'),
-     ('ppi', 'PPI', 'PPI', '8qqyozTArtLytHUe9uDZTP', '#3a1f04')]
+     ('ppi', 'PPI', 'PPI', '8qqyozTArtLytHUe9uDZTP', '#3a1f04'),
+     ('dynasty', 'The Dynasty Continues', 'Dynasty', '8izKGLtibUzcEXAUqA3Xz2', '#2a1240')]
 for key, name, shortname, aid, theme in L:
     d = os.path.join(repo, key); os.makedirs(d, exist_ok=True)
     src = os.path.join(d, 'icon-512.png')
