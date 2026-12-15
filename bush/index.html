@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bush League"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1d3b1f"><meta name="robots" content="noindex">
-<script>(function(){var V="3de2cf476adb";function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;try{if(sessionStorage.getItem("dd-fresh")===j.v)return;sessionStorage.setItem("dd-fresh",j.v)}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash)}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="26502cb0fc38";function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;try{if(sessionStorage.getItem("dd-fresh")===j.v)return;sessionStorage.setItem("dd-fresh",j.v)}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash)}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 
@@ -2554,7 +2554,7 @@ function viewPreview() {
   const upsetHTML = U ? `<section class="card pad pv-upset" id="pv-upset"><div class="eyebrow">Upset alert</div><h3>${FN(U.f)} over ${FN(U.fav)}</h3><p class="sub" style="font-size:15px">${esc(short(U.f))} wins this one ${pc0(U.p)} of the time, but has averaged <b>${n1(U.a3)}</b> over the last three weeks${U.a3 >= U.favProj ? `, more than ${esc(short(U.fav))}'s projection of ${n1(U.favProj)}` : `, within ${n1(U.favProj - U.a3)} of ${esc(short(U.fav))}'s projection of ${n1(U.favProj)}`}.</p><p style="margin-top:8px"><a href="#pv-g${U.i}" data-jump="pv-g${U.i}">See the matchup</a></p></section>` : '';
   const pcT = x => pc0(x);
   const notesHTML = PV.notes.length ? `<section class="card pad" id="pv-watch"><h3>Things to watch</h3><ul class="pv-notes">${PV.notes.map(n => `<li>${previewNote(n, nm, pcT, lg)}</li>`).join('')}</ul>${PV.high ? `<p class="sub" style="margin-top:10px">Season high to beat: ${FS(PV.high.f)} with <b>${n1(PV.high.s)}</b> in week ${PV.high.w}.</p>` : ''}</section>` : '';
-  const rest = PV.games.filter(g => g.i !== PV.gotw);
+  const rest = PV.games.filter(g => g.i !== PV.gotw || K.W >= K.lrw);
   const nav = [['pv-column', 'Column'], ['pv-gotw', 'Game of the week'], U ? ['pv-upset', 'Upset alert'] : null, PV.notes.length ? ['pv-watch', 'Things to watch'] : null, ['pv-all', 'Every matchup']].filter(Boolean);
   const para = t => t.split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join('');
   main.innerHTML = `<section><div class="eyebrow">${y} · week ${W}</div><h2 class="sec">Week ${W} preview</h2><p class="lede">Projections come from each team's scoring this season, pulled toward the league average early in the year. Win chances assume a normal week-to-week swing of ${n1(K.sd)} points. Updated Tuesday and Thursday.</p></section>
