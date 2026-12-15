@@ -1,0 +1,251 @@
+[
+ {
+  "ok": true,
+  "season": 2025,
+  "rookie": [
+   {
+    "group": "1.01-1.03",
+    "n": 42,
+    "pred": 1,
+    "actual": 1.12,
+    "bias": -0.12
+   },
+   {
+    "group": "1.04-1.06",
+    "n": 42,
+    "pred": 0.82,
+    "actual": 1.11,
+    "bias": -0.29
+   },
+   {
+    "group": "1.07-1.09",
+    "n": 42,
+    "pred": 0.71,
+    "actual": 0.79,
+    "bias": -0.07
+   },
+   {
+    "group": "1.10-1.12",
+    "n": 42,
+    "pred": 0.59,
+    "actual": 0.48,
+    "bias": 0.11
+   },
+   {
+    "group": "round 2",
+    "n": 156,
+    "pred": 0.41,
+    "actual": 0.41,
+    "bias": 0
+   },
+   {
+    "group": "round 3+",
+    "n": 361,
+    "pred": 0.22,
+    "actual": 0.18,
+    "bias": 0.04
+   }
+  ],
+  "players": [
+   {
+    "pos": "QB",
+    "age": "<24",
+    "n": 12,
+    "pred": 20.13,
+    "actual": 19.6,
+    "bias": 0.03,
+    "tradeCurve": 17.4,
+    "tradeBias": -0.11,
+    "mae": 3.47,
+    "maeTrade": 4.59
+   },
+   {
+    "pos": "QB",
+    "age": "24-26",
+    "n": 24,
+    "pred": 19.63,
+    "actual": 20.36,
+    "bias": -0.04,
+    "tradeCurve": 17.96,
+    "tradeBias": -0.12,
+    "mae": 3.17,
+    "maeTrade": 4.2
+   },
+   {
+    "pos": "QB",
+    "age": "27-29",
+    "n": 23,
+    "pred": 24.45,
+    "actual": 21.2,
+    "bias": 0.15,
+    "tradeCurve": 21.87,
+    "tradeBias": 0.03,
+    "mae": 5.37,
+    "maeTrade": 4.01
+   },
+   {
+    "pos": "QB",
+    "age": "30+",
+    "n": 13,
+    "pred": 15.43,
+    "actual": 19.32,
+    "bias": -0.2,
+    "tradeCurve": 15.16,
+    "tradeBias": -0.22,
+    "mae": 6.48,
+    "maeTrade": 6.11
+   },
+   {
+    "pos": "RB",
+    "age": "<24",
+    "n": 37,
+    "pred": 11.05,
+    "actual": 10.7,
+    "bias": 0.03,
+    "tradeCurve": 9.84,
+    "tradeBias": -0.08,
+    "mae": 2.78,
+    "maeTrade": 3.21
+   },
+   {
+    "pos": "RB",
+    "age": "24-26",
+    "n": 73,
+    "pred": 10.3,
+    "actual": 10.34,
+    "bias": 0,
+    "tradeCurve": 9.62,
+    "tradeBias": -0.07,
+    "mae": 3.18,
+    "maeTrade": 3.19
+   },
+   {
+    "pos": "RB",
+    "age": "27-29",
+    "n": 22,
+    "pred": 10.43,
+    "actual": 8.76,
+    "bias": 0.19,
+    "tradeCurve": 10.91,
+    "tradeBias": 0.25,
+    "mae": 2.17,
+    "maeTrade": 2.48
+   },
+   {
+    "pos": "RB",
+    "age": "30+",
+    "n": 4,
+    "pred": 11.31,
+    "actual": 12.91,
+    "bias": -0.12,
+    "tradeCurve": 12.76,
+    "tradeBias": -0.01,
+    "mae": 2.68,
+    "maeTrade": 1.83
+   },
+   {
+    "pos": "TE",
+    "age": "<24",
+    "n": 18,
+    "pred": 8.63,
+    "actual": 9.49,
+    "bias": -0.09,
+    "tradeCurve": 7.25,
+    "tradeBias": -0.24,
+    "mae": 1.44,
+    "maeTrade": 2.24
+   },
+   {
+    "pos": "TE",
+    "age": "24-26",
+    "n": 32,
+    "pred": 7.49,
+    "actual": 6.81,
+    "bias": 0.1,
+    "tradeCurve": 6.4,
+    "tradeBias": -0.06,
+    "mae": 2.85,
+    "maeTrade": 2.8
+   },
+   {
+    "pos": "TE",
+    "age": "27-29",
+    "n": 32,
+    "pred": 7.79,
+    "actual": 6.83,
+    "bias": 0.14,
+    "tradeCurve": 7.11,
+    "tradeBias": 0.04,
+    "mae": 2.54,
+    "maeTrade": 2.28
+   },
+   {
+    "pos": "TE",
+    "age": "30+",
+    "n": 8,
+    "pred": 9.99,
+    "actual": 10.31,
+    "bias": -0.03,
+    "tradeCurve": 9.98,
+    "tradeBias": -0.03,
+    "mae": 2.44,
+    "maeTrade": 2.56
+   },
+   {
+    "pos": "WR",
+    "age": "<24",
+    "n": 67,
+    "pred": 10.8,
+    "actual": 10.02,
+    "bias": 0.08,
+    "tradeCurve": 9.53,
+    "tradeBias": -0.05,
+    "mae": 2.75,
+    "maeTrade": 2.6
+   },
+   {
+    "pos": "WR",
+    "age": "24-26",
+    "n": 75,
+    "pred": 10.49,
+    "actual": 9.42,
+    "bias": 0.11,
+    "tradeCurve": 9.57,
+    "tradeBias": 0.02,
+    "mae": 2.62,
+    "maeTrade": 2.45
+   },
+   {
+    "pos": "WR",
+    "age": "27-29",
+    "n": 36,
+    "pred": 10.57,
+    "actual": 8.35,
+    "bias": 0.27,
+    "tradeCurve": 9.97,
+    "tradeBias": 0.19,
+    "mae": 2.92,
+    "maeTrade": 2.41
+   },
+   {
+    "pos": "WR",
+    "age": "30+",
+    "n": 16,
+    "pred": 9.27,
+    "actual": 8.92,
+    "bias": 0.04,
+    "tradeCurve": 10.06,
+    "tradeBias": 0.13,
+    "mae": 2.12,
+    "maeTrade": 2.24
+   }
+  ],
+  "flags": [
+   "rookie picks 1.04-1.06: predicted 0.82 of an average starter, actual 1.11 (n=42)",
+   "QB age 27-29: age curve predicted 24.45 points a week, actual 21.2 (too high by 15%, n=23)",
+   "RB age 27-29: age curve predicted 10.43 points a week, actual 8.76 (too high by 19%, n=22)",
+   "WR age 27-29: age curve predicted 10.57 points a week, actual 8.35 (too high by 27%, n=36)"
+  ],
+  "date": "2026-12-15"
+ }
+]
