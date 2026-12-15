@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LoC"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a1328"><meta name="robots" content="noindex">
-<script>(function(){var V="cd707f407953";function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;try{if(sessionStorage.getItem("dd-fresh")===j.v)return;sessionStorage.setItem("dd-fresh",j.v)}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash)}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
+<script>(function(){var V="7e5cf766eb7e";function chk(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;try{if(sessionStorage.getItem("dd-fresh")===j.v)return;sessionStorage.setItem("dd-fresh",j.v)}catch(e){}location.replace(location.pathname+"?v="+j.v+location.hash)}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});addEventListener("pageshow",function(e){if(e.persisted)chk()})})();</script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
 
@@ -984,7 +984,7 @@ const ROOKIE = (() => {
   return ROOKIE_T.map(r => { const t = r.slice(2); for (let k = 1; k < 5; k++) if (t[k] == null) t[k] = t[k - 1] == null ? 0 : Math.round(t[k - 1] * g[k] * 100) / 100; return { o: r[0], pos: r[1], t, hit: Math.max(...t) >= 0.9 }; });
 })();
 // how each league orders its rookie draft for the teams that missed the playoffs (default: record, then points)
-const DRAFT_RULE = { 'Flex Luger': 'maxpf' };
+const DRAFT_RULE = { 'Flex Luger': 'maxpf', 'The League of Champions': 'maxpf' };
 function future(raw, L, A, K) {
   if (!raw.bio || !raw.ps) return null;
   const years = A.years, last = A.last, cur = years[last], F = activeF(raw, years, last);
@@ -1052,6 +1052,13 @@ function future(raw, L, A, K) {
   const POOL = ROOKIE.filter(r => startsPos.has(r.pos));
   const poolAt = {}; const poolFor = o12 => { const k = Math.round(o12 * 2) / 2; if (poolAt[k]) return poolAt[k]; const w = k <= 12.5 ? 1 : Math.max(2, Math.round(k * 0.25)); return poolAt[k] = POOL.filter(r => Math.abs(r.o - k) <= w + 0.01); };
   const o12 = (rd, slot) => (rd - 1) * 12 + (slot - 0.5) * 12 / F + 0.5;
+  // each slot's pool is small, so its average is smoothed into a curve that never rises as picks get later (pool adjacent
+  // violators, weighted by pool size); draws at a slot are scaled to that curve
+  const rawMean = pool => pool.length ? pool.reduce((t, x) => t + (x.t[0] + x.t[1] + x.t[2] + x.t[3] + x.t[4]) / 5, 0) / pool.length : 0;
+  const ISO = (() => { const blocks = []; for (let o = 1; o <= 72; o++) { const pl = poolFor(o); const w = Math.max(1, pl.length); blocks.push({ s: rawMean(pl) * w, w, n: 1 });
+      while (blocks.length > 1 && blocks[blocks.length - 2].s / blocks[blocks.length - 2].w < blocks[blocks.length - 1].s / blocks[blocks.length - 1].w) { const b = blocks.pop(); const a = blocks[blocks.length - 1]; a.s += b.s; a.w += b.w; a.n += b.n; } }
+    const out = [null]; blocks.forEach(b => { for (let j = 0; j < b.n; j++) out.push(b.s / b.w); }); return out; })();
+  const scaleAt = o => { const k = Math.min(72, Math.max(1, Math.round(o))); const r = rawMean(poolFor(k)); return r > 0 ? ISO[k] / r : 1; };
   // next draft order. Once the regular season is over: the teams that missed the playoffs by the league's own rule,
   // worst first, then the playoff teams by title odds, so the champion picks last. Before that: playoff odds, then power rank.
   const st = (A.standings[last] || []); const sr = f => st.find(r => r.f === f) || {};
@@ -1076,8 +1083,8 @@ function future(raw, L, A, K) {
   const projRank = {}; drafts.forEach((y, di) => { if (!di) return; const yi = Math.min(yrs.length - 1, Math.max(0, yrs.indexOf(y - 1))); projRank[y] = {}; [...Array(F)].map((_, i) => i + 1).sort((a, b) => vetLine[a][yi].tot - vetLine[b][yi].tot).forEach((f, i) => projRank[y][f] = i + 1); });
   const picks = []; drafts.forEach((y, di) => { for (let r = 1; r <= rounds; r++) for (let o = 1; o <= F; o++) {
     const slotF = di === 0 ? order.indexOf(o) + 1 : mid + (carry[di] || 0) * (projRank[y][o] - mid);
-    const pool = poolFor(o12(r, slotF));
-    picks.push({ y, rd: r, orig: o, holder: holderOf[`${o}|${y}|${r}`] || o, slot: di === 0 ? slotF : null, slotF, overall: (r - 1) * F + slotF, pool, rate: pool.length ? pool.reduce((t, x) => t + x.t[1], 0) / pool.length * AVG : 0 });
+    const oo = o12(r, slotF), pool = poolFor(oo), scale = scaleAt(oo);
+    picks.push({ y, rd: r, orig: o, holder: holderOf[`${o}|${y}|${r}`] || o, slot: di === 0 ? slotF : null, slotF, overall: (r - 1) * F + slotF, pool, scale, rate: pool.length ? pool.reduce((t, x) => t + x.t[1], 0) / pool.length * AVG * scale : 0 });
   } });
   // rookies: each future pick is simulated as a real outcome, a past pick from near that slot playing out its actual
   // first seasons, tilted toward hits for owners who hit more often, so a pile of picks produces some stars and plenty of busts
@@ -1088,7 +1095,7 @@ function future(raw, L, A, K) {
   let seed = 7; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const NONE = { t: [0, 0, 0, 0, 0], hit: false, pos: 'PICK' };
   const draw = (k, m) => { const pool = k.pool; if (!pool.length) return NONE; const ws = pool.map(x => x.hit ? m : 1); const tot = ws.reduce((a, b) => a + b, 0); let r = rnd() * tot; for (let i = 0; i < pool.length; i++) { r -= ws[i]; if (r <= 0) return pool[i]; } return pool[pool.length - 1]; };
-  const val = (x, j) => x.t[Math.min(4, Math.max(0, j))] * AVG; // a drafted rookie's points per week in his season j (0 = rookie year)
+  const val = (x, j, sc) => x.t[Math.min(4, Math.max(0, j))] * AVG * (sc == null ? 1 : sc); // a drafted rookie's points per week in his season j (0 = rookie year)
   const SIMS = 200;
   // ---- dynasty assets: every player and pick valued the way the trade grades' value grade does it: points over a
   // replacement player at his position, made a little convex so stars count extra, over five seasons, later seasons discounted
@@ -1099,8 +1106,12 @@ function future(raw, L, A, K) {
   const cvx = (s, p) => s <= 0 || !isFinite(s) ? 0 : Math.pow(s, raw.superflex && p === 'QB' ? 1.5 : 1.25);
   const DISC = k => Math.pow(0.85, k);
   const playerAV = pid => { const p = PG(pos(pid)); let t = remW * cvx(ppgNow(pid) - rvp(p), p); for (let k = 0; k < 5; k++) t += DISC(k) * lrwC * cvx(proj(pid, cur + 1 + k) - rvp(p), p); return t; };
-  const pickAV = k => { if (!k.pool.length) return 0; return k.pool.reduce((t, x) => { let s = 0; for (let j = 0; j < 5; j++) s += DISC(k.y + j - cur - 1) * lrwC * cvx(val(x, j) - rvp(x.pos), x.pos); return t + s; }, 0) / k.pool.length; };
+  const pickAV = k => { if (!k.pool.length) return 0; return k.pool.reduce((t, x) => { let s = 0; for (let j = 0; j < 5; j++) s += DISC(k.y + j - cur - 1) * lrwC * cvx(val(x, j, k.scale) - rvp(x.pos), x.pos); return t + s; }, 0) / k.pool.length; };
   picks.forEach(k => k.av = pickAV(k));
+  // and within each draft, a later pick is never worth more than an earlier one (pool adjacent violators on the values)
+  drafts.forEach(y => { const ks = picks.filter(k => k.y === y).sort((a, b) => a.overall - b.overall); const bl = [];
+    ks.forEach(k => { bl.push({ s: k.av, n: 1, ks: [k] }); while (bl.length > 1 && bl[bl.length - 2].s / bl[bl.length - 2].n < bl[bl.length - 1].s / bl[bl.length - 1].n) { const b = bl.pop(); const a = bl[bl.length - 1]; a.s += b.s; a.n += b.n; a.ks.push(...b.ks); } });
+    bl.forEach(b => b.ks.forEach(k => k.av = b.s / b.n)); });
   // team strength per projected season: best lineup of projected scorers plus the rookies their picks bring
   const team = f => {
     const players = vetsOf(f);
@@ -1111,7 +1122,7 @@ function future(raw, L, A, K) {
       const live = myPicks.map((k, i) => [k, i]).filter(([k]) => k.y <= y);
       if (!live.length) return { y, tot: base.tot, base: base.tot, lineup: base.lineup };
       const vets = players.map(p => ({ ...p, v: proj(p.pid, y) }));
-      let sum = 0; sims.forEach(sim => { sum += lineupTotal(vets.concat(live.map(([k, i]) => ({ pid: null, pick: k, pos: 'PICK', v: val(sim[i], y - k.y) })))).tot; });
+      let sum = 0; sims.forEach(sim => { sum += lineupTotal(vets.concat(live.map(([k, i]) => ({ pid: null, pick: k, pos: 'PICK', v: val(sim[i], y - k.y, k.scale) })))).tot; });
       return { y, tot: sum / SIMS, base: base.tot, lineup: base.lineup };
     });
     const core = byYear[0].lineup.filter(x => x.pid);
